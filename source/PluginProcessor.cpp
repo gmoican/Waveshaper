@@ -108,19 +108,19 @@ juce::AudioProcessorValueTreeState::ParameterLayout WaveshaperProcessor::createP
     
     // Bias (Pre in-gain)
     layout.add(std::make_unique<juce::AudioParameterFloat>(
-                                                           Parameters::biasPreId,
-                                                           Parameters::biasPreName,
-                                                           juce::NormalisableRange<float>(Parameters::biasPreMin, Parameters::biasPreMax, 0.01f),
-                                                           Parameters::biasPreDefault
+                                                           Parameters::preBiasId,
+                                                           Parameters::preBiasName,
+                                                           juce::NormalisableRange<float>(Parameters::biasMin, Parameters::biasMax, 0.01f),
+                                                           Parameters::biasDefault
                                                            )
                );
     
     // Bias (Post in-gain)
     layout.add(std::make_unique<juce::AudioParameterFloat>(
-                                                           Parameters::biasPostId,
-                                                           Parameters::biasPostName,
-                                                           juce::NormalisableRange<float>(Parameters::biasPostMin, Parameters::biasPostMax, 0.01f),
-                                                           Parameters::biasPostDefault
+                                                           Parameters::postBiasId,
+                                                           Parameters::postBiasName,
+                                                           juce::NormalisableRange<float>(Parameters::biasMin, Parameters::biasMax, 0.01f),
+                                                           Parameters::biasDefault
                                                            )
                );
     
@@ -131,7 +131,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout WaveshaperProcessor::createP
                                                              "waveshaper",           // Parameter ID
                                                              "Waveshaper Type",          // Parameter name
                                                              processorChoices,          // Choices
-                                                             0                          // Default index (0 = Reverb)
+                                                             0                          // Default index
                                                              )
                 );
     
@@ -141,14 +141,14 @@ juce::AudioProcessorValueTreeState::ParameterLayout WaveshaperProcessor::createP
 //==============================================================================
 void WaveshaperProcessor::updateParameters()
 {
-    waveshaper.setInGain( apvts.getRawParameterValue(Parameters::inGainId)->load() );
-    waveshaper.setOutGain( apvts.getRawParameterValue(Parameters::outGainId)->load() );
-    waveshaper.setBiasPre( apvts.getRawParameterValue(Parameters::biasPreId)->load() );
-    waveshaper.setBiasPost( apvts.getRawParameterValue(Parameters::biasPostId)->load() );
+    waveshaper.setInGain( juce::Decibels::decibelsToGain( apvts.getRawParameterValue(Parameters::inGainId)->load() ) );
+    waveshaper.setOutGain( juce::Decibels::decibelsToGain( apvts.getRawParameterValue(Parameters::outGainId)->load() ) );
+    waveshaper.setBiasPre( apvts.getRawParameterValue(Parameters::preBiasId)->load() );
+    waveshaper.setBiasPost( apvts.getRawParameterValue(Parameters::postBiasId)->load() );
     
     // Get the current processor type
-    auto* waveshaperTypeParam = apvts.getRawParameterValue ("waveshaper");
-    waveshaperType = static_cast<int> (*waveshaperTypeParam);
+    int typesIndex = apvts.getRawParameterValue ("waveshaper")->load();
+    waveshaperType = juce::jlimit(0, 3, typesIndex);
 }
 
 void WaveshaperProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
@@ -235,8 +235,8 @@ bool WaveshaperProcessor::hasEditor() const
 
 juce::AudioProcessorEditor* WaveshaperProcessor::createEditor()
 {
-    // return new PluginEditor (*this);
-    return new juce::GenericAudioProcessorEditor (*this);
+    return new PluginEditor (*this);
+    // return new juce::GenericAudioProcessorEditor (*this);
 }
 
 //==============================================================================

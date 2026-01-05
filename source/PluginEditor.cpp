@@ -21,6 +21,16 @@ PluginEditor::PluginEditor (WaveshaperProcessor& p)
     params.setEnabled(false);
     addAndMakeVisible (params);
     
+    // Waveshaper choices
+    waveshaperComboBox.addItem("Soft", 1);
+    waveshaperComboBox.addItem("Hard", 2);
+    waveshaperComboBox.addItem("Tanh", 3);
+    waveshaperComboBox.addItem("ArcTan", 4);
+    addAndMakeVisible(waveshaperComboBox);
+    
+    // Attach the ComboBox to the APVTS parameter
+    waveshaperAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment>(processorRef.apvts, "waveshaper", waveshaperComboBox);
+    
     // Ratio knob
     inGainSlider.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
     inGainSlider.setTextBoxStyle(juce::Slider::NoTextBox, false, 0, 0);
@@ -44,22 +54,22 @@ PluginEditor::PluginEditor (WaveshaperProcessor& p)
     // Knee knob
     biasPreSlider.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
     biasPreSlider.setTextBoxStyle(juce::Slider::NoTextBox, false, 0, 0);
-    biasPreSlider.setRange(Parameters::biasPreMin, Parameters::biasPreMax, 0.01);
-    biasPreSlider.setValue(Parameters::biasPreDefault);
+    biasPreSlider.setRange(Parameters::biasMin, Parameters::biasMax, 0.01);
+    biasPreSlider.setValue(Parameters::biasDefault);
     biasPreSlider.setName("Bias (pre)");
     addAndMakeVisible(biasPreSlider);
     
-    biasPreAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(processorRef.apvts, Parameters::biasPreId, biasPreSlider);
+    biasPreAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(processorRef.apvts, Parameters::preBiasId, biasPreSlider);
 
     // Attack knob
     biasPostSlider.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
     biasPostSlider.setTextBoxStyle(juce::Slider::NoTextBox, false, 0, 0);
-    biasPostSlider.setRange(Parameters::biasPostMin, Parameters::biasPostMax, 0.01);
-    biasPostSlider.setValue(Parameters::biasPostDefault);
+    biasPostSlider.setRange(Parameters::biasMin, Parameters::biasMax, 0.01);
+    biasPostSlider.setValue(Parameters::biasDefault);
     biasPostSlider.setName("Bias (post)");
     addAndMakeVisible(biasPostSlider);
     
-    biasPostAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(processorRef.apvts, Parameters::biasPostId, biasPostSlider);
+    biasPostAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(processorRef.apvts, Parameters::postBiasId, biasPostSlider);
     
     setSize (380, 400);
 }
@@ -89,6 +99,10 @@ void PluginEditor::resized()
     
     // --- PARAMS LAYOUT ---
     auto paramsBounds = params.getBounds().reduced(UIConstants::margin);
+    
+    // Position the ComboBox
+    auto comboBoxArea = paramsBounds.removeFromTop(30);
+    waveshaperComboBox.setBounds(comboBoxArea);
     
     // First row: 3 sliders
     auto row1 = paramsBounds.removeFromTop(UIConstants::knobSize + UIConstants::margin);

@@ -40,9 +40,11 @@ private:
     
     // Sliders - Rotary knobs
     juce::Slider inGainSlider, outGainSlider, biasPreSlider, biasPostSlider;
+    juce::ComboBox waveshaperComboBox;
         
     // Attachments for linking sliders-parameters
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> inGainAttachment, outGainAttachment, biasPreAttachment, biasPostAttachment;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> waveshaperAttachment;
         
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PluginEditor)
 };
