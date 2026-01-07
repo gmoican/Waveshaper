@@ -10,11 +10,11 @@
 namespace Parameters
 {
     // In Gain
-    constexpr auto inGainId = "inGain";
-    constexpr auto inGainName = "Input Gain (dB)";
-    constexpr auto inGainDefault = 0.0f;
-    constexpr auto inGainMin = -30.0f;
-    constexpr auto inGainMax = 60.0f;
+    constexpr auto driveId = "drive";
+    constexpr auto driveName = "Drive (dB)";
+    constexpr auto driveDefault = 0.0f;
+    constexpr auto driveMin = -30.0f;
+    constexpr auto driveMax = 60.0f;
 
     // Out Gain
     constexpr auto outGainId = "outGain";
@@ -29,8 +29,8 @@ namespace Parameters
     constexpr auto postBiasId = "biasPost";
     constexpr auto postBiasName = "Bias (Post)";
     constexpr auto biasDefault = 0.0f;
-    constexpr auto biasMin = -2.0f;
-    constexpr auto biasMax = 2.0f;
+    constexpr auto biasMin = -1.0f;
+    constexpr auto biasMax = 1.0f;
 }
 
 class WaveshaperProcessor : public juce::AudioProcessor

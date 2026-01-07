@@ -90,10 +90,10 @@ juce::AudioProcessorValueTreeState::ParameterLayout WaveshaperProcessor::createP
     
     // Inpout Gain (dB)
     layout.add(std::make_unique<juce::AudioParameterFloat>(
-                                                           Parameters::inGainId,
-                                                           Parameters::inGainName,
-                                                           juce::NormalisableRange<float>(Parameters::inGainMin, Parameters::inGainMax, 0.1f),
-                                                           Parameters::inGainDefault
+                                                           Parameters::driveId,
+                                                           Parameters::driveName,
+                                                           juce::NormalisableRange<float>(Parameters::driveMin, Parameters::driveMax, 0.1f),
+                                                           Parameters::driveDefault
                                                            )
                );
     
@@ -141,13 +141,13 @@ juce::AudioProcessorValueTreeState::ParameterLayout WaveshaperProcessor::createP
 //==============================================================================
 void WaveshaperProcessor::updateParameters()
 {
-    waveshaper.setInGain( juce::Decibels::decibelsToGain( apvts.getRawParameterValue(Parameters::inGainId)->load() ) );
+    waveshaper.setInGain( juce::Decibels::decibelsToGain( apvts.getRawParameterValue(Parameters::driveId)->load() ) );
     waveshaper.setOutGain( juce::Decibels::decibelsToGain( apvts.getRawParameterValue(Parameters::outGainId)->load() ) );
     waveshaper.setBiasPre( apvts.getRawParameterValue(Parameters::preBiasId)->load() );
     waveshaper.setBiasPost( apvts.getRawParameterValue(Parameters::postBiasId)->load() );
     
     // Get the current processor type
-    int typesIndex = apvts.getRawParameterValue ("waveshaper")->load();
+    int typesIndex = (int) apvts.getRawParameterValue ("waveshaper")->load();
     waveshaperType = juce::jlimit(0, 3, typesIndex);
 }
 
